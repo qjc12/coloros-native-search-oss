@@ -765,7 +765,8 @@ public final class ActionUi {
             upperCardGap.setVisibility(View.GONE);
             upperCards.addView(upperCardGap, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(root, 9)));
-            amapCard = new AmapCard(activity, root, this::updateResultPlacement);
+            amapCard = new AmapCard(activity, root, this::updateResultPlacement,
+                    () -> field == null ? null : field.getText());
             upperCards.addView(amapCard.view, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             bar = new LinearLayout(activity);

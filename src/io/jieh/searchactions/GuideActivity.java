@@ -19,13 +19,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public final class GuideActivity extends Activity {
-    private SharedPreferences amap;
-    private Button configure, eudicConfigure;
+
+    private Button eudicConfigure;
     private SharedPreferences eudic;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        amap = getSharedPreferences("amap_private", Context.MODE_PRIVATE);
         eudic = getSharedPreferences("eudic_book", Context.MODE_PRIVATE);
         ScrollView container = new ScrollView(this);
         LinearLayout page = new LinearLayout(this);
@@ -39,22 +38,17 @@ public final class GuideActivity extends Activity {
         TextView instructions = new TextView(this);
         instructions.setPadding(0, dp(14), 0, dp(14));
         instructions.setTextSize(16);
-        instructions.setText("0.7.27 · 可覆盖地图试用版 0.7.x，不覆盖 0.6.28。\n\n"
+        instructions.setText("0.7.28 · 可覆盖地图试用版 0.7.x，不覆盖 0.6.28。\n\n"
             + "1. 在 LSPosed 启用本测试版，只勾选「全局搜索」(com.heytap.quicksearchbox)。"
             + "先停用旧版在全局搜索上的模块作用域，测试时一次只启用一个版本。\n\n"
-            + "2. 在此页填写自己的高德 Web 服务 Key，城市可留空。不读取定位。\n\n"
+            + "2. 高德地图卡片无需 Key，不读取定位。\n\n"
             + "3. 英文词卡右上角的星标可将单词收藏到欧路。先完成「欧路收藏授权」；欧路浮窗不需要授权。\n\n"
             + "4. 回到全局搜索的「⋯ → 高德地图卡片」，勾选「显示高德地图卡片」。"
-            + "直接输入地名，点高德卡片正文打开第一项的路线，右侧箭头展开候选。"
+            + "输入地名，卡片随输入更新。点卡片打开高德搜索结果，不进入导航。"
             + "开关勾选即保存。\n\n"
             + "离线词典及系统结果仍独立工作。"
             + "如遇到冲突，关闭本测试版并强行停止「全局搜索」后重新下拉。");
         page.addView(instructions);
-        configure = new Button(this);
-        configure.setAllCaps(false);
-        label();
-        configure.setOnClickListener(v -> configureAmap());
-        page.addView(configure);
         eudicConfigure = new Button(this);
         eudicConfigure.setAllCaps(false);
         labelEudic();
@@ -74,66 +68,6 @@ public final class GuideActivity extends Activity {
         page.addView(authorize);
         container.addView(page);
         setContentView(container);
-    }
-
-    private void label() {
-        configure.setText(amap.contains("key") ? "高德 Web 服务 Key · 已设置" : "填写高德 Web 服务 Key");
-    }
-
-    private void configureAmap() {
-        LinearLayout fields = new LinearLayout(this);
-        fields.setOrientation(LinearLayout.VERTICAL);
-        fields.setPadding(dp(22), dp(8), dp(22), dp(8));
-        TextView help = new TextView(this);
-        help.setText("Key 只存于模块的私有设置，不复制到系统搜索。已有 Key 时留空可保留。");
-        fields.addView(help);
-        EditText key = new EditText(this);
-        key.setSingleLine();
-        key.setHint("高德 Web 服务 Key");
-        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
-                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        key.setFilters(new InputFilter[]{new InputFilter.LengthFilter(128)});
-        key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        key.setSaveEnabled(false);
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            key.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        }
-        fields.addView(key);
-        EditText region = new EditText(this);
-        region.setSingleLine();
-        region.setHint("优先城市，例如「重庆市」或「500100」");
-        region.setFilters(new InputFilter[]{new InputFilter.LengthFilter(12)});
-        region.setText(amap.getString("region", ""));
-        fields.addView(region);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("配置高德地点搜索")
-                .setView(fields).setNegativeButton("取消", null)
-                .setNeutralButton("清除 Key", (d, w) -> {
-                    amap.edit().remove("key").remove("region").apply();
-                    label();
-                })
-                .setPositiveButton("保存", null).create();
-        dialog.setOnShowListener(d -> {
-            if (dialog.getWindow() != null) dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String entered = key.getText().toString().trim();
-                String city = region.getText().toString().trim();
-                if ((!entered.isEmpty() && !entered.matches("[A-Za-z0-9]{16,128}"))
-                        || (entered.isEmpty() && !amap.contains("key"))) {
-                    key.setError("请填写有效的 Web 服务 Key"); return;
-                }
-                if (!city.matches("[\\p{IsHan}0-9]{0,12}")) {
-                    region.setError("请输入中文城市名或城市编码"); return;
-                }
-                SharedPreferences.Editor edit = amap.edit().putString("region", city);
-                if (!entered.isEmpty()) edit.putString("key", entered);
-                edit.apply();
-                key.getText().clear();
-                label();
-                Toast.makeText(this, "已保存在本机", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-            });
-        });
-        dialog.show();
     }
 
     private void labelEudic() {

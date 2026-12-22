@@ -1,6 +1,5 @@
 package io.jieh.searchactions;
 
-import java.net.URI;
 import java.net.URLEncoder;
 import java.io.UnsupportedEncodingException;
 
@@ -12,8 +11,8 @@ final class AmapQuery {
         if (input == null || input.length() > 120) return null;
         String text = input.trim();
         int n = text.codePointCount(0, text.length());
-        if (n < 2 || n > 48) return null;
-        if (text.contains("://") || text.contains("@") || text.contains("|")
+        if (n < 1 || n > 48) return null;
+        if (Actions.webUrl(text) != null || text.contains("://") || text.contains("@") || text.contains("|")
                 || text.startsWith("www.")) return null;
         boolean hasLetter = false;
         for (int i = 0; i < text.length();) {
@@ -26,19 +25,22 @@ final class AmapQuery {
         return hasLetter ? text : null;
     }
 
-    static URI places(String text, String key, String region) {
-        String q = placeText(text);
-        if (q == null || key == null || !key.matches("[A-Za-z0-9]{16,128}")) return null;
-        String area = region == null ? "" : region.trim();
-        if (!area.matches("[\\p{IsHan}0-9]{0,12}")) return null;
-        return URI.create("https://restapi.amap.com/v5/place/text?keywords=" + encode(q)
-                + "&page_size=3&page_num=1"
-                + (area.isEmpty() ? "" : "&region=" + encode(area))
-                + "&key=" + encode(key));
+    // https://lbs.amap.com/api/amap-mobile/guide/android/search
+    static String nativeSearch(String input) {
+        String q = placeText(input);
+        return q == null ? null : "androidamap://poi?sourceApplication=SearchActions&keywords="
+                + encode(q) + "&dev=0";
+    }
+
+    // https://lbs.amap.com/api/uri-api/guide/search/search
+    static String webSearch(String input) {
+        String q = placeText(input);
+        return q == null ? null : "https://uri.amap.com/search?keyword="
+                + encode(q) + "&view=list&src=SearchActions&callnative=0";
     }
 
     private static String encode(String s) {
-        try { return URLEncoder.encode(s, "UTF-8"); }
+        try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20"); }
         catch (UnsupportedEncodingException impossible) { throw new AssertionError(impossible); }
     }
 }
