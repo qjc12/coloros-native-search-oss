@@ -1,0 +1,29 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.jieh.searchactions.maps"
+    android:versionCode="28" android:versionName="0.7.27">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <queries>
+        <package android:name="com.heytap.quicksearchbox"/>
+        <package android:name="com.autonavi.minimap"/>
+        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    </queries>
+    <application android:label="原生搜索动作 · 地图试用" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:allowBackup="false" android:supportsRtl="true" android:description="@string/module_description">
+        <meta-data android:name="xposedmodule" android:value="true"/>
+        <meta-data android:name="xposeddescription" android:value="原生下拉搜索结果区动作与可恢复标签隐藏"/>
+        <meta-data android:name="xposedminversion" android:value="82"/>
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope"/>
+        <service android:name="io.jieh.searchactions.EudicSaveService" android:exported="true"/>
+        <service android:name="io.jieh.searchactions.AmapService" android:exported="true"/>
+        <service android:name="io.jieh.searchactions.OfflineSpeechService" android:exported="true"
+            android:process=":offline_speech"/>
+        <activity android:name="io.jieh.searchactions.OfflineSpeechActivity" android:exported="true"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"/>
+        <activity android:name="io.jieh.searchactions.GuideActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

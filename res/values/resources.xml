@@ -1,0 +1,4 @@
+<resources>
+    <string name="module_description">保留 ColorOS 原生下拉搜索，只增加浏览器、翻译动作与可恢复标签隐藏</string>
+    <string-array name="xposed_scope"><item>com.heytap.quicksearchbox</item></string-array>
+</resources>

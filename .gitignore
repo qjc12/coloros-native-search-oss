@@ -1,0 +1,9 @@
+build/
+*.apk
+*.jks
+*.keystore
+*.p12
+.env*
+local.properties
+ecdict.csv
+assets/*.tsv.gz
